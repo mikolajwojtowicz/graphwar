@@ -135,9 +135,6 @@ curve reaches an undefined point.
 
 ## Rules reflected from the Graphwar Guide
 
-The implementation follows the gameplay principles summarized in
-[Cmd-GZ/graphwar-guide](https://github.com/Cmd-GZ/graphwar-guide):
-
 - The battlefield is a Cartesian plane, approximately `[-25, 25] × [-15, 15]`.
 - A normal function is vertically shifted so it passes through the firing
   soldier.
@@ -164,19 +161,3 @@ Terrain is generated for every new match. A shot stops at the first solid
 terrain point. That impact creates a crater. Shooting the same location again
 increases the crater size and depth. If terrain circles overlap, one impact
 damages every solid circle at that point.
-
-## Project structure
-
-```text
-app/src/              TypeScript game client
-app/src-tauri/        Tauri/Rust desktop shell
-app/dist/             Vite production output
-rsc/                  Original Graphwar assets
-src/                  Original Java implementation
-```
-
-## License
-
-Graphwar is distributed under the GPL-3.0 license. See
-[`COPYING`](COPYING) for the full license text and retain attribution
-when redistributing modified versions.
