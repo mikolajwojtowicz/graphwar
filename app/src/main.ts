@@ -63,7 +63,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         </div>
 
         <form id="fire-form" class="fire-form">
-          <label for="function-input">FUNCTION <span>f(x)</span></label>
+          <label for="function-input">EQUATION <span>y · y' · y''</span></label>
           <div class="input-wrap">
             <span>y =</span>
             <input id="function-input" value="sin(x / 2) * 4" autocomplete="off" spellcheck="false" />
@@ -248,28 +248,107 @@ function draw() {
   })
 }
 
-function evaluateTrajectory(expression: string, player: Player, playerIndex: number): ShotResult {
+function equationParts(expression: string): { mode: 'normal' | 'first' | 'second'; body: string } {
+  const trimmed = expression.trim()
+  const second = trimmed.match(/^y''\s*=\s*(.+)$/i)
+  if (second) return { mode: 'second', body: second[1] }
+  const first = trimmed.match(/^y'\s*=\s*(.+)$/i)
+  if (first) return { mode: 'first', body: first[1] }
+  const normal = trimmed.match(/^y\s*=\s*(.+)$/i)
+  return { mode: 'normal', body: normal ? normal[1] : trimmed }
+}
+
+const mathScope = {
+  ln: Math.log,
+  arcsin: Math.asin,
+  arccos: Math.acos,
+  arctan: Math.atan,
+  log10: Math.log10,
+  log2: Math.log2,
+}
+
+function finite(value: number, message: string): number {
+  if (!Number.isFinite(value)) throw new Error(message)
+  return value
+}
+
+function normalPoints(expression: string, player: Player, direction: number): Point[] {
   const fn = compile(expression)
+  const evaluate = (x: number) => Number(fn.evaluate({ ...mathScope, x }))
+  const startValue = finite(evaluate(player.x), `The function does not produce a finite value at x = ${player.x.toFixed(2)}.`)
   const points: Point[] = []
-  const direction = player.x < 0 ? 1 : -1
-  const evaluate = (x: number) => Number(fn.evaluate({
-    x,
-    ln: Math.log,
-    arcsin: Math.asin,
-    arccos: Math.acos,
-    arctan: Math.atan,
-    log10: Math.log10,
-    log2: Math.log2,
-  }))
-  const startValue = evaluate(0)
-  if (!Number.isFinite(startValue)) throw new Error('The function does not produce a finite value at x = 0.')
 
   for (let distance = 0; distance <= 42; distance += 0.18) {
-    const value = evaluate(distance)
+    const x = player.x + direction * distance
+    const value = Number(fn.evaluate({ ...mathScope, x }))
     if (!Number.isFinite(value)) break
-    const point = { x: player.x + direction * distance, y: player.y + value - startValue }
+    const point = { x, y: player.y + value - startValue }
     if (point.x < WORLD.left || point.x > WORLD.right || point.y < WORLD.bottom || point.y > WORLD.top) break
     points.push(point)
+  }
+  return points
+}
+
+function firstOrderPoints(expression: string, player: Player, direction: number): Point[] {
+  const fn = compile(expression)
+  const derivative = (x: number, y: number) => Number(fn.evaluate({ ...mathScope, x, y }))
+  const points: Point[] = []
+  let x = player.x
+  let y = player.y
+  const step = direction * 0.18
+
+  for (let index = 0; index < 240; index += 1) {
+    if (x < WORLD.left || x > WORLD.right || y < WORLD.bottom || y > WORLD.top) break
+    points.push({ x, y })
+    const k1 = derivative(x, y)
+    const k2 = derivative(x + step / 2, y + step * k1 / 2)
+    const k3 = derivative(x + step / 2, y + step * k2 / 2)
+    const k4 = derivative(x + step, y + step * k3)
+    if (![k1, k2, k3, k4].every(Number.isFinite)) break
+    y += step * (k1 + 2 * k2 + 2 * k3 + k4) / 6
+    x += step
+  }
+  return points
+}
+
+function secondOrderPoints(expression: string, player: Player, direction: number): Point[] {
+  const fn = compile(expression.replace(/y'/g, 'yp'))
+  const acceleration = (x: number, y: number, yp: number) => Number(fn.evaluate({ ...mathScope, x, y, yp }))
+  const points: Point[] = []
+  let x = player.x
+  let y = player.y
+  let yp = 0
+  const step = direction * 0.18
+
+  for (let index = 0; index < 240; index += 1) {
+    if (x < WORLD.left || x > WORLD.right || y < WORLD.bottom || y > WORLD.top) break
+    points.push({ x, y })
+    const k1y = yp
+    const k1v = acceleration(x, y, yp)
+    const k2y = yp + step * k1v / 2
+    const k2v = acceleration(x + step / 2, y + step * k1y / 2, yp + step * k1v / 2)
+    const k3y = yp + step * k2v / 2
+    const k3v = acceleration(x + step / 2, y + step * k2y / 2, yp + step * k2v / 2)
+    const k4y = yp + step * k3v
+    const k4v = acceleration(x + step, y + step * k3y, yp + step * k3v)
+    if (![k1y, k1v, k2y, k2v, k3y, k3v, k4y, k4v].every(Number.isFinite)) break
+    y += step * (k1y + 2 * k2y + 2 * k3y + k4y) / 6
+    yp += step * (k1v + 2 * k2v + 2 * k3v + k4v) / 6
+    x += step
+  }
+  return points
+}
+
+function evaluateTrajectory(expression: string, player: Player, playerIndex: number): ShotResult {
+  const { mode, body } = equationParts(expression)
+  const direction = player.x < 0 ? 1 : -1
+  const points = mode === 'first'
+    ? firstOrderPoints(body, player, direction)
+    : mode === 'second'
+      ? secondOrderPoints(body, player, direction)
+      : normalPoints(body, player, direction)
+
+  for (const point of points) {
     const opponent = players[1 - playerIndex]
     if (opponent.alive && Math.hypot(point.x - opponent.x, point.y - opponent.y) < 1.25) {
       return { points, hitPlayer: true }

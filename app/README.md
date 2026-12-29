@@ -104,6 +104,25 @@ Inverse trigonometric functions return radians. For logarithms, the expression
 must be defined at the starting point used by the shot; use `ln(abs(x) + 1)`
 instead of `ln(x)` when you need a curve defined at zero.
 
+### Other Examples from Graphwar
+
+The original Graphwar examples are accepted, including their equation
+prefixes:
+
+```text
+y = ((x - 3) ^ 2) / 20
+y = ln(abs(x))
+y = sin(x / 20) * 5
+y' = 1.2 ^ x
+y'' = (1.2 ^ (-(x + 3) ^ 2)) * (20 * (-y))
+```
+
+`y'` is solved as a first-order differential equation. `y''` is solved as a
+second-order differential equation with an initial slope of zero in the current
+client. A function is evaluated on the actual world x-axis, so `ln(abs(x))`
+works when the player starts away from x = 0 and stops when the curve reaches
+an undefined point.
+
 ## Terrain and craters
 
 Terrain is generated for every new match. A shot stops at the first solid
