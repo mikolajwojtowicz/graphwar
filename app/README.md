@@ -75,10 +75,15 @@ x
 sqrt()
 log()
 ln()
+log10()
+log2()
 abs()
 sin()
 cos()
 tan()
+asin() / arcsin()
+acos() / arccos()
+atan() / arctan()
 exp()
 ```
 
@@ -89,10 +94,15 @@ sin(x / 2) * 4
 x ^ 2 / 12
 ln(abs(x) + 1) * 3
 sqrt(abs(x)) * 2
+arcsin(sin(x / 3))
 ```
 
 `ln(x)` is the natural logarithm. The game translates each function so that
 the curve passes through the active player's position.
+
+Inverse trigonometric functions return radians. For logarithms, the expression
+must be defined at the starting point used by the shot; use `ln(abs(x) + 1)`
+instead of `ln(x)` when you need a curve defined at zero.
 
 ## Terrain and craters
 

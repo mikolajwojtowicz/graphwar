@@ -252,7 +252,15 @@ function evaluateTrajectory(expression: string, player: Player, playerIndex: num
   const fn = compile(expression)
   const points: Point[] = []
   const direction = player.x < 0 ? 1 : -1
-  const evaluate = (x: number) => Number(fn.evaluate({ x, ln: Math.log }))
+  const evaluate = (x: number) => Number(fn.evaluate({
+    x,
+    ln: Math.log,
+    arcsin: Math.asin,
+    arccos: Math.acos,
+    arctan: Math.atan,
+    log10: Math.log10,
+    log2: Math.log2,
+  }))
   const startValue = evaluate(0)
   if (!Number.isFinite(startValue)) throw new Error('The function does not produce a finite value at x = 0.')
 
