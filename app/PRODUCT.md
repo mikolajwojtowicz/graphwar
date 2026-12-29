@@ -36,7 +36,7 @@ Keep the name Graphwar and preserve the original project's GPL-3.0 license and a
 
 ## Evidence on Hand
 
-The original Java implementation and art assets are in the repository root, especially `src/`, `rsc/`, `readme.md`, and `COPYING`.
+The original Java implementation and art assets are in the repository root, especially `src/`, `rsc/`, `README.md`, and `COPYING`.
 
 ## Product Principles
 

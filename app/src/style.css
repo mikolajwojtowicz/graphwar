@@ -34,6 +34,11 @@ button { cursor: pointer; }
 .eyebrow span { color: var(--orange); }
 h1 { font-size: 34px; line-height: .98; letter-spacing: -.06em; margin: 18px 0 17px; }
 h1 em { color: var(--muted); font-style: normal; font-weight: 400; }
+.turn-readout { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--line); background: rgba(255,255,255,.025); }
+.turn-readout span:first-child { color: var(--muted); font: 9px var(--mono); letter-spacing: .12em; }
+.turn-readout strong { color: var(--ink); font: 600 11px var(--mono); letter-spacing: .05em; }
+.turn-readout .timer { grid-column: 2; grid-row: 1 / span 2; color: var(--aqua); font: 600 20px var(--mono); letter-spacing: -.08em; }
+.turn-readout .timer.urgent { color: var(--orange); }
 .lede { color: var(--muted); font-size: 13px; line-height: 1.55; max-width: 260px; }
 .players { margin: 35px 0 30px; display: grid; gap: 8px; }
 .player-card { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border: 1px solid transparent; background: rgba(255,255,255,.025); }
@@ -53,9 +58,22 @@ h1 em { color: var(--muted); font-style: normal; font-weight: 400; }
 .input-wrap span { color: var(--orange); font: 14px var(--mono); }
 input { min-width: 0; width: 100%; border: 0; outline: none; background: transparent; color: var(--ink); font: 13px var(--mono); }
 .input-wrap:focus-within { border-color: var(--aqua); box-shadow: 0 0 0 3px rgba(88,214,208,.12); }
+.angle-control { margin-top: 14px; }
+.angle-control label { margin-bottom: 7px; }
+.angle-control output { color: var(--aqua); }
+.angle-control input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; }
 .examples { margin: 9px 0 17px; color: var(--muted); font: 9px var(--mono); }
 .examples button { background: none; border: 0; color: var(--aqua); padding: 0 0 0 9px; font: 9px var(--mono); }
 .examples button:hover, .examples button:focus-visible { color: var(--ink); }
+.history { margin: 0 0 17px; color: var(--muted); font: 9px var(--mono); letter-spacing: .1em; }
+.history > span { display: block; margin-bottom: 7px; }
+.history > div { display: flex; flex-wrap: wrap; gap: 5px; max-height: 45px; overflow: auto; }
+.history button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line); padding: 4px 6px; color: var(--aqua); background: rgba(255,255,255,.025); font: 9px var(--mono); }
+.history button:hover, .history button:focus-visible { border-color: var(--aqua); color: var(--ink); }
+.angle-control { margin: 0 0 17px; }
+.angle-control label { display: flex; justify-content: space-between; color: var(--muted); font: 9px var(--mono); letter-spacing: .12em; }
+.angle-control output { color: var(--orange); }
+.angle-control input { width: 100%; margin: 9px 0 0; accent-color: var(--orange); }
 .fire-button { width: 100%; display: flex; justify-content: space-between; border: 0; padding: 14px 15px; color: #101920; background: var(--orange); font: 600 11px var(--mono); letter-spacing: .1em; transition: transform .2s, background .2s; }
 .fire-button:hover { background: #ffa16c; transform: translateY(-2px); }
 .fire-button:focus-visible, .reset-button:focus-visible { outline: 2px solid var(--aqua); outline-offset: 3px; }
