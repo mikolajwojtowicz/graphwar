@@ -40,7 +40,7 @@ Every push to `master` runs `.github/workflows/deploy-pages.yml` and deploys the
 web client to:
 
 ```text
-https://mikolajwojtowicz.github.io/graphwar/
+https://pages.wojtowicz.dev/graphwar
 ```
 
 In the repository settings, set **Pages → Build and deployment → Source** to
