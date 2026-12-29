@@ -31,6 +31,19 @@ Open:
 http://127.0.0.1:5173/
 ```
 
+## Deploy to GitHub Pages
+
+Every push to `master` runs `.github/workflows/deploy-pages.yml` and deploys the
+web client to:
+
+```text
+https://mikolajwojtowicz.github.io/graphwar/
+```
+
+In the repository settings, set **Pages → Build and deployment → Source** to
+**GitHub Actions** once. Tauri builds are not deployed to Pages; Pages hosts
+the Vite web version.
+
 ## Run as a desktop app
 
 Requirements: Rust, the Tauri system prerequisites, and npm.
